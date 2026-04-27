@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "82607814271",
+    "project_id": "english-tutor-app-fd03d",
+    "storage_bucket": "english-tutor-app-fd03d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:82607814271:android:e95ce17caf2eae5d2ef14a",
+        "android_client_info": {
+          "package_name": "com.example.english_tutor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeqEBSVR8ZQZfzSEUTScHe_x6DxshMptU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

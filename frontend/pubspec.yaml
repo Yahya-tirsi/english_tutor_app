@@ -1,0 +1,59 @@
+name: english_tutor
+description: Learn English through voice conversations with AI tutors.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── Firebase & Auth ─────────────────────────────────────────────────────────
+  firebase_core: ^3.1.0
+  firebase_auth: ^5.1.0
+  google_sign_in: ^6.2.1
+
+  # ── Networking ──────────────────────────────────────────────────────────────
+  http: ^1.2.1
+  dio: ^5.4.3+1
+
+  # ── Audio ────────────────────────────────────────────────────────────────────
+  record: ^5.1.0               # Microphone recording
+  audioplayers: ^6.0.0         # Audio playback
+
+  # ── State Management ─────────────────────────────────────────────────────────
+  provider: ^6.1.2
+
+  # ── Storage ──────────────────────────────────────────────────────────────────
+  shared_preferences: ^2.2.3
+
+  # ── UI ────────────────────────────────────────────────────────────────────────
+  flutter_animate: ^4.5.0      # Smooth animations
+  lottie: ^3.1.2               # Lottie animation support
+  cached_network_image: ^3.3.1 # Efficient image loading
+  flutter_svg: ^2.0.10+1
+  google_fonts: ^6.2.1
+  shimmer: ^3.0.0              # Loading shimmer effect
+  smooth_page_indicator: ^1.1.0 # Onboarding dots
+  avatar_glow: ^3.0.1          # Pulsing avatar while recording
+  permission_handler: ^11.3.1  # Microphone permissions
+
+  # ── Utilities ─────────────────────────────────────────────────────────────────
+  uuid: ^4.4.0
+  intl: ^0.19.0
+  path_provider: ^2.1.3
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/avatars/
+    - assets/images/
+    - assets/animations/
