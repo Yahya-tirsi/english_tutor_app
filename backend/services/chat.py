@@ -13,6 +13,8 @@ import os
 import logging
 from typing import List, Optional
 from enum import Enum
+from dotenv import load_dotenv
+load_dotenv(override=True)
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field

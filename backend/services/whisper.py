@@ -9,6 +9,8 @@ import os
 import logging
 import tempfile
 from typing import Optional
+from dotenv import load_dotenv
+load_dotenv(override=True)
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel

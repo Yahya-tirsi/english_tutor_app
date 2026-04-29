@@ -13,6 +13,8 @@ import io
 import logging
 from enum import Enum
 from typing import Optional
+from dotenv import load_dotenv
+load_dotenv(override=True)
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import StreamingResponse

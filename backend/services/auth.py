@@ -9,6 +9,8 @@ and returns the decoded user payload for downstream use.
 import os
 import logging
 from typing import Dict, Any
+from dotenv import load_dotenv
+load_dotenv(override=True)  # ensure .env is loaded even when imported directly
 
 import firebase_admin
 from firebase_admin import credentials, auth as firebase_auth

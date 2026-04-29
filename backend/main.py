@@ -5,6 +5,9 @@ Main application entry point.
 Handles routing, middleware, CORS, and startup configuration.
 """
 
+from dotenv import load_dotenv
+load_dotenv()  # Load .env file automatically on startup
+
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
