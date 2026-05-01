@@ -325,7 +325,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       height: 62,
       child: ElevatedButton(
         onPressed: () {
-          Navigator.of(context).pushReplacementNamed('/tutors');
+          Navigator.of(context).pushReplacementNamed('/home');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: kGoldColor,

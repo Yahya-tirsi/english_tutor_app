@@ -12,12 +12,14 @@ class UserProfile {
   final List<String> interests; // ['travel', 'business', ...]
   final String sessionGoal;     // 'casual' | 'grammar' | 'listening' | 'professional'
   final String? selectedTutor;  // 'emma' | 'john' | 'alex'
+  final String? selectedTopic;  // Topic chosen from Practice tab
 
   const UserProfile({
     required this.level,
     required this.interests,
     required this.sessionGoal,
     this.selectedTutor,
+    this.selectedTopic,
   });
 
   UserProfile copyWith({
@@ -25,12 +27,14 @@ class UserProfile {
     List<String>? interests,
     String? sessionGoal,
     String? selectedTutor,
+    String? selectedTopic,
   }) =>
       UserProfile(
         level:         level         ?? this.level,
         interests:     interests     ?? this.interests,
         sessionGoal:   sessionGoal   ?? this.sessionGoal,
         selectedTutor: selectedTutor ?? this.selectedTutor,
+        selectedTopic: selectedTopic ?? this.selectedTopic,
       );
 
   Map<String, dynamic> toJson() => {
@@ -86,11 +90,35 @@ class UserProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Persist to local storage
+  void setSelectedTopic(String topic) {
+    _profile = _profile.copyWith(selectedTopic: topic);
+    notifyListeners();
+  }
+
+  /// Persist to local storage.
+  /// Always writes onboarding_complete = true.
+  /// Call setTutorChosen() separately when tutor is selected.
   Future<void> saveToPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_profile', jsonEncode(_profile.toJson()));
     await prefs.setBool('onboarding_complete', true);
+  }
+
+  /// Mark that the user has picked a tutor.
+  /// After this, the app routes straight to ChatScreen on next launch.
+  Future<void> setTutorChosen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('tutor_chosen', true);
+  }
+
+  /// Full reset — used on sign out.
+  Future<void> clearAll() async {
+    _profile = UserProfile.defaults();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('user_profile');
+    await prefs.remove('onboarding_complete');
+    await prefs.remove('tutor_chosen');
+    notifyListeners();
   }
 
   /// Load from local storage on app restart

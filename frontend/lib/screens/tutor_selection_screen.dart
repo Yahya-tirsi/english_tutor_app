@@ -69,6 +69,10 @@ class _TutorSelectionScreenState extends State<TutorSelectionScreen> {
     Navigator.of(context).pushNamed('/chat');
   }
 
+  void _goBack() {
+    Navigator.of(context).pop(); // This will go back to PracticeTab
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,45 +97,72 @@ class _TutorSelectionScreenState extends State<TutorSelectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
+                // Header with Back Button
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 24, 0),
+                  child: Row(
                     children: [
-                      Text(
-                        'Choose your',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 16,
-                          color: kTextSecondary,
+                      // Back arrow button
+                      GestureDetector(
+                        onTap: _goBack,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.15),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_rounded,
+                            color: kTextPrimary,
+                            size: 20,
+                          ),
                         ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 100.ms),
-                      Text(
-                        'Tutor',
-                        style: GoogleFonts.outfit(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
-                          color: kTextPrimary,
-                          letterSpacing: -1.5,
+                      ).animate().fadeIn(delay: 50.ms).scale(begin: Offset(0.8, 0.8)),
+                      const SizedBox(width: 12),
+                      // Title text column
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Choose your',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                color: kTextSecondary,
+                              ),
+                            ).animate().fadeIn(delay: 100.ms),
+                            Text(
+                              'Tutor',
+                              style: GoogleFonts.outfit(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w800,
+                                color: kTextPrimary,
+                                letterSpacing: -1.5,
+                              ),
+                            ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.1, end: 0),
+                          ],
                         ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 150.ms)
-                          .slideY(begin: 0.2, end: 0),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Each tutor has a unique personality and voice.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          color: kTextSecondary,
-                        ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 250.ms),
+                      ),
                     ],
                   ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Subtitle
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Each tutor has a unique personality and voice.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      color: kTextSecondary,
+                    ),
+                  ).animate().fadeIn(delay: 250.ms),
                 ),
 
                 const SizedBox(height: 28),

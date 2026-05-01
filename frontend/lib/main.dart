@@ -1,14 +1,4 @@
 // lib/main.dart
-// ==============
-// App entry point with smart routing:
-//
-//  NOT logged in         → LoginScreen
-//  Logged in, no profile → Onboarding (level → interests → goal → welcome)
-//  Logged in, has profile, no tutor → TutorSelectionScreen
-//  Logged in, has profile + tutor   → ChatScreen  ← skips everything
-//
-// Onboarding runs ONCE. After that every launch goes straight to the app.
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -21,6 +11,8 @@ import 'firebase_options.dart';
 import 'services/auth_service.dart';
 import 'services/api_service.dart';
 import 'models/user_profile.dart';
+import 'providers/app_state.dart';
+
 import 'screens/login_screen.dart';
 import 'screens/level_screen.dart';
 import 'screens/interests_screen.dart';
@@ -28,32 +20,26 @@ import 'screens/goal_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/tutor_selection_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/main_shell.dart';
 
 // ─── Global color tokens ───────────────────────────────────────────────────────
-const kPrimaryColor   = Color(0xFF1A1A2E);
+const kPrimaryColor   = Color(0xFF0D0D1A);
 const kAccentColor    = Color(0xFF16213E);
 const kHighlightColor = Color(0xFF0F3460);
 const kGoldColor      = Color(0xFFE94560);
-const kSurfaceColor   = Color(0xFF16213E);
 const kTextPrimary    = Color(0xFFF5F5F5);
 const kTextSecondary  = Color(0xFFB0BEC5);
 
-// ─── SharedPreferences keys ────────────────────────────────────────────────────
-const kPrefOnboardingDone = 'onboarding_complete';  // bool
-const kPrefTutorChosen    = 'tutor_chosen';          // bool
+// SharedPreferences keys
+const kPrefOnboardingDone = 'onboarding_complete';
+const kPrefTutorChosen    = 'tutor_chosen';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
+    DeviceOrientation.portraitUp, DeviceOrientation.portraitDown,
   ]);
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
@@ -64,13 +50,13 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthService()),
         ChangeNotifierProvider(create: (_) => UserProfileProvider()),
+        ChangeNotifierProvider(create: (_) => AppState()),
         Provider(create: (_) => ApiService()),
       ],
       child: const EnglishTutorApp(),
     ),
   );
 }
-
 
 class EnglishTutorApp extends StatelessWidget {
   const EnglishTutorApp({super.key});
@@ -90,6 +76,7 @@ class EnglishTutorApp extends StatelessWidget {
         '/welcome':   (_) => const WelcomeScreen(),
         '/tutors':    (_) => const TutorSelectionScreen(),
         '/chat':      (_) => const ChatScreen(),
+        '/home':      (_) => const MainShell(),
       },
     );
   }
@@ -97,39 +84,24 @@ class EnglishTutorApp extends StatelessWidget {
   ThemeData _theme() => ThemeData(
     useMaterial3: true,
     colorScheme: const ColorScheme.dark(
-      primary:   kGoldColor,
-      secondary: kHighlightColor,
-      surface:   kPrimaryColor,
-      onPrimary: Colors.white,
-      onSurface: kTextPrimary,
+      primary: kGoldColor, secondary: kHighlightColor,
+      surface: kPrimaryColor, onPrimary: Colors.white, onSurface: kTextPrimary,
     ),
     scaffoldBackgroundColor: kPrimaryColor,
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme)
-        .copyWith(
-          displayLarge: GoogleFonts.outfit(
-              color: kTextPrimary, fontWeight: FontWeight.w700),
-          titleLarge: GoogleFonts.outfit(
-              color: kTextPrimary, fontWeight: FontWeight.w600),
-        ),
+    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: kGoldColor,
-        foregroundColor: Colors.white,
+        backgroundColor: kGoldColor, foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 16),
+        textStyle: GoogleFonts.sora(fontWeight: FontWeight.w600, fontSize: 16),
       ),
     ),
   );
 }
 
-
 // ─── Smart Router ──────────────────────────────────────────────────────────────
-//
-//  Runs once on startup, checks Firebase + SharedPreferences, then
-//  replaces itself with the correct screen. Never shows onboarding twice.
-//
 class AppRouter extends StatefulWidget {
   const AppRouter({super.key});
   @override
@@ -144,105 +116,55 @@ class _AppRouterState extends State<AppRouter> {
   }
 
   Future<void> _resolve() async {
-    // Small delay so the splash/loader is visible for at least one frame
-    await Future.delayed(const Duration(milliseconds: 300));
-
+    await Future.delayed(const Duration(milliseconds: 350));
     final user = FirebaseAuth.instance.currentUser;
 
-    // ── Not logged in → show login ─────────────────────────────────────────
-    if (user == null) {
-      _go(const LoginScreen());
-      return;
-    }
+    if (user == null) { _go(const LoginScreen()); return; }
 
     final prefs          = await SharedPreferences.getInstance();
     final onboardingDone = prefs.getBool(kPrefOnboardingDone) ?? false;
-    final tutorChosen    = prefs.getBool(kPrefTutorChosen)    ?? false;
 
-    // ── Load saved profile into provider ──────────────────────────────────
-    if (onboardingDone) {
-      await context.read<UserProfileProvider>().loadFromPrefs();
-    }
-
-    // ── Route decision ────────────────────────────────────────────────────
     if (!onboardingDone) {
-      // First time after login → onboarding
       _go(const LevelScreen());
-    } else if (!tutorChosen) {
-      // Completed onboarding but never picked a tutor
-      _go(const TutorSelectionScreen());
     } else {
-      // Fully set up → straight to chat
-      _go(const ChatScreen());
+      // Load profile then go to main shell (Practice tab)
+      await context.read<UserProfileProvider>().loadFromPrefs();
+      _go(const MainShell());
     }
   }
 
   void _go(Widget screen) {
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => screen,
-        transitionsBuilder: (_, anim, __, child) =>
-            FadeTransition(opacity: anim, child: child),
-        transitionDuration: const Duration(milliseconds: 400),
-      ),
-    );
+    Navigator.of(context).pushReplacement(PageRouteBuilder(
+      pageBuilder: (_, __, ___) => screen,
+      transitionsBuilder: (_, anim, __, child) =>
+          FadeTransition(opacity: anim, child: child),
+      transitionDuration: const Duration(milliseconds: 400),
+    ));
   }
 
   @override
-  Widget build(BuildContext context) {
-    // Splash / loading screen while we decide
-    return const Scaffold(
-      backgroundColor: kPrimaryColor,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Logo
-            _SplashLogo(),
-            SizedBox(height: 32),
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                color: kGoldColor,
-                strokeWidth: 2.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Scaffold(
+    backgroundColor: kPrimaryColor,
+    body: Center(child: _SplashLogo()),
+  );
 }
 
 class _SplashLogo extends StatelessWidget {
   const _SplashLogo();
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 90,
-      height: 90,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [kGoldColor, Color(0xFFFF6B6B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: kGoldColor.withOpacity(0.4),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: const Icon(
-        Icons.record_voice_over_rounded,
-        size: 46,
-        color: Colors.white,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 90, height: 90,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [kGoldColor, Color(0xFFFF6B6B)],
+        begin: Alignment.topLeft, end: Alignment.bottomRight),
+      borderRadius: BorderRadius.circular(26),
+      boxShadow: [BoxShadow(
+        color: kGoldColor.withOpacity(.4),
+        blurRadius: 24, offset: const Offset(0, 8))],
+    ),
+    child: const Icon(Icons.record_voice_over_rounded,
+        size: 46, color: Colors.white),
+  );
 }
